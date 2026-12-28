@@ -78,7 +78,7 @@ node --test tests/*.test.mjs
 make package/smartsafehub-app-retro-arcade/compile V=s
 ```
 
-웹 진입점은 `/retro-arcade/`, 설치 경로는 `/www/retro-arcade/`입니다. 지원 모델은 ipTIME AX3000SM/AX3000SE/A3004T, Xiaomi AX3000T이며 GL-MT300N-V2는 제외합니다. 장치별 설치 확인은 [체크리스트](RELEASE_CHECKLIST.md)를 참조하세요.
+웹 진입점은 `/retro-arcade/`, 설치 경로는 `/www/retro-arcade/`입니다. 지원 모델은 ipTIME AX3000SM/AX3000SE/AX3000Q/A3004T, Xiaomi AX3000T이며 GL-MT300N-V2는 제외합니다. 장치별 설치 확인은 [체크리스트](RELEASE_CHECKLIST.md)를 참조하세요.
 
 ## 라이선스
 

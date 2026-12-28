@@ -68,6 +68,17 @@ class BrowserSmoke(unittest.TestCase):
         button.click()
         self.assertEqual(button.get_attribute('aria-pressed'), 'true')
 
+    def test_footer_uses_browser_year_on_page_load(self):
+        page = self.browser.new_page(timezone_id='Asia/Seoul')
+        try:
+            for instant, year in [('2029-12-31T14:59:59Z', 2029), ('2029-12-31T15:00:00Z', 2030)]:
+                page.clock.set_fixed_time(instant)
+                page.goto(self.url)
+                self.assertIn(f'© {year} SmartSafeHub contributors · GPL-3.0-or-later',
+                              page.locator('footer').inner_text())
+        finally:
+            page.close()
+
     def test_initialization_and_demo_in_desktop_and_mobile(self):
         for width in (1280, 390, 320):
             with self.subTest(width=width):
@@ -78,8 +89,13 @@ class BrowserSmoke(unittest.TestCase):
                 try:
                     page.goto(self.url, wait_until='networkidle')
                     self.assertEqual(page.locator('#systems button').count(), 10)
+                    guide = page.locator('#control-help')
+                    self.assertGreaterEqual(guide.evaluate('el => parseFloat(getComputedStyle(el).fontSize)'), 16)
+                    self.assertIn('W / S', guide.inner_text())
+                    self.assertLessEqual(guide.evaluate('el => el.scrollWidth - el.clientWidth'), 0)
                     self.assertEqual(page.locator('#demo').is_visible(), True)
                     self.choose_platform(page, 'nes')
+                    self.assertIn('Enter(START)', guide.inner_text())
                     self.assertEqual(page.locator('#demo').is_visible(), False)
                     self.choose_platform(page, 'chip8')
                     page.locator('#demo').click()

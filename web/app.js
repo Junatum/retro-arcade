@@ -14,6 +14,7 @@ import { supportsGameAudio, paintAudioState } from './audio-controls.js?v=9ab82c
 import { setupFullscreen } from './fullscreen.js?v=27d207810633';
 import { renderController, CHIP8_KEYBOARD, CHIP8_MATRIX, HANDHELD_KEYS, SEGA_KEYS } from './controller.js?v=e2256381d43c';
 const $ = id => document.getElementById(id);
+$('copyright-year').textContent = new Date().getFullYear();
 const input=$('rom-file'), notice=$('notice'), stage=$('game');
 const fullscreen=setupFullscreen($('player-section'),$('fullscreen'),document,document.body);
 $('fullscreen').onclick=()=>{if(loaded)void fullscreen.toggle();};
@@ -196,6 +197,26 @@ function renderKeypad(){
   });
 }
 
+function controlHelp(id){
+  if(id==='chip8'){
+    return [
+      DEMO_CONTROLS,
+      'CHIP-8/SCHIP 16키 입력 (1234 / QWER / ASDF / ZXCV)',
+      'ROM마다 조작이 다릅니다.',
+    ].join('\n');
+  }
+  const lines=['방향키 이동'];
+  if(id==='mame'){
+    lines.push('Z(버튼 1) / X(버튼 2)', '5(COIN) / 1(1P START)');
+  }else if(id==='blastem'){
+    lines.push('Z(A) / X(B) / C(C)', 'A(X) / S(Y) / D(Z)', 'Enter(START) / Shift(MODE)');
+  }else{
+    lines.push('X(A) / Z(B)' + (id==='mgba' ? ' · A(L) / S(R)' : ''), 'Enter(START) / Shift(SELECT)');
+  }
+  lines.push('모바일 터치 지원');
+  return lines.join('\n');
+}
+
 function choose(system){
   if(loaded||loading)return;
   selected=system;
@@ -204,7 +225,7 @@ function choose(system){
   $('play').disabled=true;
   $('rom-label').textContent=`${system.label} ROM 파일`;
   $('rom-help').textContent= system.id==='atari2600' ? '권리를 보유한 .a26 ROM을 선택하세요 (2~64KiB). 게임 다운로드·내장 ROM은 제공하지 않습니다. .bin은 다른 게임기와 충돌하므로 지원하지 않습니다.' : system.id==='chip8' ? '권리를 보유한 .ch8 / .c8 / .sc8 / .sch8 ROM을 선택하세요 (최대 3,584바이트). Super CHIP-8 해상도는 자동 전환됩니다.' : system.id==='mgba-gb' ? '권리를 보유한 .gb / .gbc ROM을 선택하세요 (최대 8MiB). 게임 데이터는 공유기로 전송되지 않습니다.' : system.id==='mame' ? '내장된 아케이드 엔진과 호환되는 .zip 파일을 선택하세요 (최대 12MiB). 파일은 공유기로 전송되지 않습니다.' : system.id==='nes' ? '권리를 보유한 .nes 파일을 선택하세요 (최대 8MiB). 게임 데이터는 공유기로 전송되지 않습니다.' : system.id.startsWith('gearsystem-') || system.id==='blastem' ? `권리를 보유한 ${system.extensions.map(x=>'.'+x).join(' / ')} ROM을 선택하세요 (최대 ${system.maxSize/1024/1024}MiB). ROM은 공유기로 전송되지 않습니다.` : '권리를 보유한 .gba ROM을 선택하세요 (최대 32MiB). BIOS는 필요하지 않으며 ROM은 전송되지 않습니다.';
-  $('control-help').textContent=system.id==='chip8' ? DEMO_CONTROLS + ' · CHIP-8/SCHIP 모두 16키 입력 (1234 / QWER / ASDF / ZXCV) · ROM마다 조작이 다릅니다.' : system.id==='mame' ? '방향키 이동 · Z(버튼 1) / X(버튼 2) · 5(COIN) / 1(1P START) · 모바일 터치 지원' : system.id==='blastem' ? '방향키 이동 · Z(A) / X(B) / C(C) · A(X) / S(Y) / D(Z) · Enter(START) / Shift(MODE) · 모바일 터치 지원' : '방향키 이동 · X(A) / Z(B) · Enter(START) / Shift(SELECT)' + (system.id==='mgba' ? ' · A(L) / S(R)' : '') + ' · 모바일 터치 지원';
+  $('control-help').textContent=controlHelp(system.id);
   const hasDemo=system.id==='chip8';
   $('demo').disabled=!hasDemo;
   $('demo').classList.toggle('hidden',!hasDemo);
